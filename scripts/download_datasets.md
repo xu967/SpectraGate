@@ -23,7 +23,7 @@ SpectraGate 论文的实验在 DroneVehicle、LLVIP 与 M3FD 三个公开数据�
 
 - 官方地址：<https://github.com/JinyuanLiu-CV/TarDAL>（随 TarDAL 发布，M3FD_Detection 子集）
 - 内容：RGB + 红外 多场景目标检测，4,200 对配准图像，分辨率 1024×768，6 类
-- 该数据集无官方检测划分，论文中 Table 7 的所有方法使用同一训练集与测试集
+- 划分随数据集发布，训练 3,400 对、测试 800 对，论文中 Table 7 的所有方法使用同一训练集与测试集
 
 ## 目录结构示例
 
