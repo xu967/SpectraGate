@@ -50,7 +50,15 @@ pip install -r requirements.txt
 
 ## 数据准备
 
-DroneVehicle 与 LLVIP 均为公开数据集，需自行下载并按 YOLO 格式整理（见 `scripts/download_datasets.md`）。数据目录结构示例：
+论文使用三个公开数据集，本仓库不随附数据，请从各自官方页面下载：
+
+| 数据集 | 规模 | 任务与类别 | 官方下载 |
+|---|---|---|---|
+| DroneVehicle | 28,439 对 RGB-IR 图像 | 无人机视角车辆检测，5 类 | <https://github.com/VisDrone/DroneVehicle> |
+| LLVIP | 15,488 对 RGB-IR 图像 | 夜间行人检测，1 类 | <https://bupt-ai-cz.github.io/LLVIP/> |
+| M3FD | 4,200 对 RGB-IR 图像 | 多场景目标检测，6 类（跨数据集对比） | <https://github.com/JinyuanLiu-CV/TarDAL> |
+
+下载后按 YOLO 格式整理（步骤见 `scripts/download_datasets.md`）。数据目录结构示例：
 
 ```
 DroneVehicle_split/
