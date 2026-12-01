@@ -1,7 +1,7 @@
 # ============================================================
 # SpectraGate: 验证入口
 # 用法:
-#   python valMM.py --weights runs/mm_train/xxx/weights/best.pt --data data_drone_mm.yaml
+#   python val.py --weights runs/train/xxx/weights/best.pt --data data_drone.yaml
 # ============================================================
 import argparse
 from pathlib import Path
@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent
 def main():
     parser = argparse.ArgumentParser(description="SpectraGate validation")
     parser.add_argument("--weights", type=str, required=True, help="trained weights (.pt)")
-    parser.add_argument("--data", type=str, default=str(ROOT / "data_drone_mm.yaml"))
+    parser.add_argument("--data", type=str, default=str(ROOT / "data_drone.yaml"))
     parser.add_argument("--split", type=str, default="test", choices=["train", "val", "test"])
     parser.add_argument("--imgsz", type=int, default=640)
     parser.add_argument("--batch", type=int, default=8)

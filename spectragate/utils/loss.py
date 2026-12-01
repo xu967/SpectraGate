@@ -1025,7 +1025,7 @@ class v8DetectionLossFusionV2(v8DetectionLoss):
         self.fusion_spectral_weight = float(getattr(args, "fusion_spectral_weight", 0.01))
         self.fusion_gate_weight = float(getattr(args, "fusion_gate_weight", 0.005))
         self.fusion_cutoff_weight = float(getattr(args, "fusion_cutoff_weight", 0.001))
-        target_names = tuple(getattr(args, "fusion_target_types", ("LFEM_D_V5", "NLFEM_D_V5", "FDFTM_V6")))
+        target_names = tuple(getattr(args, "fusion_target_types", ("LMSG", "CPSE", "CCSF")))
         self._fusion_target_modules = [
             module for module in model.model if module.__class__.__name__ in target_names
         ]

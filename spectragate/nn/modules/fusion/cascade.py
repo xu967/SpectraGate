@@ -1,12 +1,7 @@
-"""SpectraGate frequency-domain fusion modules (LMSG, CPSE, CCSF) + FSCL.
+"""SpectraGate frequency-domain fusion modules: LMSG, CPSE, CCSF, and FSCL.
 
-Original modules developed for the SpectraGate paper, built on the official
-SpectraGate YOLO11 framework. Naming follows the FreDFT series (LFEM/NLFEM/FDFTM)
-for continuity with the frequency-domain literature; the band-gated cascade
-LMSG (LFEM_D_V5) -> CPSE (NLFEM_D_V5) -> CCSF (FDFTM_V6) is our architecture.
-
-Cascade pipeline (P3/P4): LFEM_D_V5 -> NLFEM_D_V5 -> FDFTM_V6
-Cascade pipeline (P5)    : LFEM_D_V5 -> FDFTM_V6
+Cascade pipeline (P3/P4): LMSG -> CPSE -> CCSF
+Cascade pipeline (P5)    : LMSG -> CCSF
 """
 
 import numbers
@@ -41,7 +36,7 @@ def _channel_shuffle(x, groups):
 
 
 # ---------------------------------------------------------------------------
-# LayerNorm variants (for FDFTM)
+# LayerNorm variants (for CCSF)
 # ---------------------------------------------------------------------------
 
 class _BiasFreeLayerNorm(nn.Module):
@@ -87,7 +82,7 @@ class _LayerNorm(nn.Module):
 
 
 # ---------------------------------------------------------------------------
-# DeformConv2d (for LFEM)
+# DeformConv2d (for LMSG)
 # ---------------------------------------------------------------------------
 
 class _CBS(nn.Module):
@@ -105,10 +100,10 @@ class _CBS(nn.Module):
 
 
 # ===========================================================================
-# LFEM - Local Feature Enhancement Module
+# LMSG - Local Multi-Band Spectral Gating
 # ===========================================================================
 
-class _FDFFN(nn.Module):
+class FDFFN(nn.Module):
     """Frequency Domain Feed-Forward Network."""
 
     def __init__(self, dim, ffn_expansion_factor=3, bias=False):
@@ -163,10 +158,10 @@ class _FDFFN(nn.Module):
 
 
 # ===========================================================================
-# FDFTM - Frequency Domain Feature Transform Module
+# CCSF - Cross-Modal Conjugate-Spectrum Fusion
 # ===========================================================================
 
-# V5/V6 Experimental Cascade - non-breaking additions
+# SpectraGate cascade: LMSG -> CPSE -> CCSF
 # ===========================================================================
 
 
@@ -192,7 +187,7 @@ class _FusionRegularizationMixin:
         return terms
 
 
-class _MBSG_V2(_FusionRegularizationMixin, nn.Module):
+class MBSG(_FusionRegularizationMixin, nn.Module):
     """Stabilized multi-band spectral gating with log-ratio modulation."""
 
     def __init__(self, dim, reduction=4, gate_margin=0.08, cutoff_bounds=(0.15, 0.85),
@@ -282,8 +277,8 @@ class _MBSG_V2(_FusionRegularizationMixin, nn.Module):
         return self.act(self.norm(out))
 
 
-class LFEM_D_V5(_FusionRegularizationMixin, nn.Module):
-    """LFEM with stabilized multi-band spectral gating and aux-loss metadata."""
+class LMSG(_FusionRegularizationMixin, nn.Module):
+    """LMSG: within-modality multi-band spectral gating with state regularization."""
 
     def __init__(self, in_channels, fixed_cutoff=None):
         nn.Module.__init__(self)
@@ -296,7 +291,7 @@ class LFEM_D_V5(_FusionRegularizationMixin, nn.Module):
             nn.BatchNorm2d(c),
             nn.SiLU(),
         )
-        self.mbsg = _MBSG_V2(c, fixed_cutoff=fixed_cutoff)
+        self.mbsg = MBSG(c, fixed_cutoff=fixed_cutoff)
         self.dwconv = nn.Sequential(
             nn.Conv2d(c, c, kernel_size=3, stride=1, padding=1, groups=c, bias=False),
             nn.BatchNorm2d(c),
@@ -332,7 +327,7 @@ class LFEM_D_V5(_FusionRegularizationMixin, nn.Module):
         return terms
 
 
-class NLFEM_D_V5(_FusionRegularizationMixin, nn.Module):
+class CPSE(_FusionRegularizationMixin, nn.Module):
     """Cross-spectral enhancement with channel-aware band mixing and signed gating."""
 
     def __init__(self, in_channels, gate_margin=0.08, cutoff_bounds=(0.15, 0.85),
@@ -450,7 +445,7 @@ class NLFEM_D_V5(_FusionRegularizationMixin, nn.Module):
         return terms
 
 
-class _CMFCA_V4(_FusionRegularizationMixin, nn.Module):
+class CrossSpectrumAttention(_FusionRegularizationMixin, nn.Module):
     """Conjugate cross-spectral attention with per-band gate summaries."""
 
     def __init__(self, dim, bias=False, gate_margin=0.08, cutoff_bounds=(0.15, 0.85),
@@ -562,16 +557,16 @@ class _CMFCA_V4(_FusionRegularizationMixin, nn.Module):
         return terms
 
 
-class FDFTM_V6(_FusionRegularizationMixin, nn.Module):
+class CCSF(_FusionRegularizationMixin, nn.Module):
     """Conjugate cross-spectral fusion with SiLU output and aux-loss metadata."""
 
     def __init__(self, dim, gate_margin=0.08, fixed_cutoff=None):
         nn.Module.__init__(self)
         self._init_regularization_state()
         bias = False
-        self.attn = _CMFCA_V4(dim, bias=bias, gate_margin=gate_margin, fixed_cutoff=fixed_cutoff)
+        self.attn = CrossSpectrumAttention(dim, bias=bias, gate_margin=gate_margin, fixed_cutoff=fixed_cutoff)
         self.norm2 = _LayerNorm(dim, bias=True)
-        self.ffn = _FDFFN(dim, ffn_expansion_factor=3, bias=bias)
+        self.ffn = FDFFN(dim, ffn_expansion_factor=3, bias=bias)
         self.conv = nn.Conv2d(dim * 2, dim, kernel_size=1, bias=bias)
         self.act = nn.SiLU()
         self.gate_margin = gate_margin

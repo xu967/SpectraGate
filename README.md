@@ -7,7 +7,7 @@ SpectraGate 是一个面向可见光-红外（RGB-IR）目标检测的频带感�
 | | |
 |---|---|
 | 论文 | *SpectraGate: Learnable Band Decomposition and State-Regularized Fusion for Visible-Infrared Object Detection*（投稿中） |
-| 任务 | RGB-Infrared Object Detection（DroneVehicle / LLVIP） |
+| 任务 | RGB-Infrared Object Detection（DroneVehicle / LLVIP / M3FD） |
 | 许可证 | [AGPL-3.0](LICENSE) |
 
 ## 方法概览
@@ -22,21 +22,21 @@ IR ─────┴───► │ 带谱门控  │→│ 谱增强(双向) 
               └──────────┘ └──────────────┘ └──────────────┘
 ```
 
-- **LMSG（LFEM_D_V5）**：模态内多频带谱门控。基于跨模态 log 幅值差为低频/高频带生成独立门控，使模态内特征在跨模态交互前携带频带判别信息。
-- **CPSE（NLFEM_D_V5）**：跨模态共轭交叉功率谱增强。把跨谱相位一致性转化为带符号空间门控，放大一致响应、抑制冲突响应。
-- **CCSF（FDFTM_V6）**：双向频域交叉注意力 + 分带门控 + 多分支 FFN，把频带差异化双流特征压缩为单流检测表示。
-- **FSCL（Fusion State Constraint Loss）**：约束内部融合状态，仅在频谱表示偏离有效区间时激活，防止截止频率坍缩与门控失活，不干扰检测主目标。
+- **LMSG**（Local Multi-Band Spectral Gating）：模态内多频带谱门控。基于跨模态 log 幅值差为低频/高频带生成独立门控，使模态内特征在跨模态交互前携带频带判别信息。
+- **CPSE**（Cross Power Spectrum Enhancement）：跨模态共轭交叉功率谱增强。把跨谱相位一致性转化为带符号空间门控，放大一致响应、抑制冲突响应。
+- **CCSF**（Cross-Modal Conjugate-Spectrum Fusion）：双向频域交叉注意力 + 分带门控 + 多分支 FFN，把频带差异化双流特征压缩为单流检测表示。
+- **FSCL**（Fusion State Constraint Loss）：约束内部融合状态，仅在频谱表示偏离有效区间时激活，防止截止频率坍缩与门控失活，不干扰检测主目标。
 
 ## 仓库结构
 
 ```
 SpectraGate/
-├── trainMM.py / valMM.py / predictMM.py / visMM.py / main_profile.py   # 训练/验证/推理/可视化入口
-├── data_drone_mm.yaml / data_llvip_mm.yaml                             # 数据集配置
-├── spectragate/                                                        # SpectraGate 检测框架
-│   └── nn/modules/fusion/fredft.py                                     # 核心：LMSG / CPSE / CCSF / FSCL
-├── docs/paper_code_mapping.md                                          # 论文公式 ↔ 代码位置映射
-└── scripts/download_datasets.md                                        # 数据集下载指引
+├── train.py / val.py / predict.py / vis.py / main_profile.py   # 训练/验证/推理/可视化入口
+├── data_drone.yaml / data_llvip.yaml                           # 数据集配置
+├── spectragate/                                                # SpectraGate 检测框架
+│   └── nn/modules/fusion/cascade.py                            # 核心：LMSG / CPSE / CCSF / FSCL
+├── docs/paper_code_mapping.md                                  # 论文公式 ↔ 代码位置映射
+└── scripts/download_datasets.md                                # 数据集下载指引
 ```
 
 ## 环境安装
@@ -76,48 +76,48 @@ DroneVehicle_split/
 
 ```bash
 # DroneVehicle，m 规模（论文配置），含 FSCL 辅助损失
-python trainMM.py --data data_drone_mm.yaml --epochs 200 --batch 8 --name spectragate-drone
+python train.py --data data_drone.yaml --epochs 200 --batch 8 --name spectragate-drone
 
 # 断点续训
-python trainMM.py --resume runs/mm_train/spectragate-drone/weights/last.pt
+python train.py --resume runs/train/spectragate-drone/weights/last.pt
 
 # 消融：固定截止频率
-python trainMM.py --fixed-cutoff 0.7 --name ablation-cutoff-0.7
+python train.py --fixed-cutoff 0.7 --name ablation-cutoff-0.7
 ```
 
 ### 验证
 
 ```bash
-python valMM.py --weights runs/mm_train/spectragate-drone/weights/best.pt --data data_drone_mm.yaml
+python val.py --weights runs/train/spectragate-drone/weights/best.pt --data data_drone.yaml
 ```
 
 ### 推理
 
 ```bash
 # 双模态推理
-python predictMM.py --weights best.pt --rgb img_rgb.png --ir img_ir.png --save
+python predict.py --weights best.pt --rgb img_rgb.png --ir img_ir.png --save
 
 # 单模态消融（缺省模态自动零填充）
-python predictMM.py --weights best.pt --rgb img_rgb.png
+python predict.py --weights best.pt --rgb img_rgb.png
 ```
 
 ### 特征可视化
 
 ```bash
-python visMM.py --weights best.pt --rgb img_rgb.png --ir img_ir.png --method feature --layers 22 23 24
+python vis.py --weights best.pt --rgb img_rgb.png --ir img_ir.png --method feature --layers 22 23 24
 ```
 
 ## 论文与代码映射
 
-| 论文组件 | 论文公式 | 代码类 | 代码位置 |
-|---|---|---|---|
-| 可学习频带分解 | Eq. (2)，`c_f = σ(θ_c)` | `_MBSG_V2._get_band_masks` / `_CMFCA_V4` | `spectragate/nn/modules/fusion/fredft.py` |
-| LMSG 模态内多频带谱门控 | Eq. (3)-(4) | `LFEM_D_V5`（内含 `_MBSG_V2`） | `fredft.py` |
-| CPSE 共轭交叉功率谱增强 | Eq. (5)-(7) | `NLFEM_D_V5` | `fredft.py` |
-| CCSF 跨模态共轭谱融合 | Eq. (8)-(10) | `FDFTM_V6`（内含 `_CMFCA_V4`、`_FDFFN`） | `fredft.py` |
-| FSCL 状态约束损失 | Eq. (11)-(16) | `v8DetectionLossFusionV2` + `_FusionRegularizationMixin` | `spectragate/utils/loss.py`；`fredft.py` |
-| 双分支骨干 + 渐进级联部署 | Stage 1/2，P3/P4/P5 | `yolo11n-mm-mbsg-cm-cascade-V5.yaml` | `spectragate/cfg/models/mm/11/` |
-| 多模态数据路由 | Stage 1 | `MultiModalRouter` / `YOLOMultiModalImageDataset` | `spectragate/nn/mm/router.py`；`spectragate/data/dataset.py` |
+| 论文组件 | 论文公式 | 代码位置 |
+|---|---|---|
+| 可学习频带分解 | Eq. (2)，`c_f = σ(θ_c)` | `cascade.py`：`MBSG` 内的截止频率与频带掩码 |
+| LMSG 模态内多频带谱门控 | Eq. (3)-(4) | `cascade.py`：`LMSG`（内含 `MBSG`） |
+| CPSE 共轭交叉功率谱增强 | Eq. (5)-(7) | `cascade.py`：`CPSE` |
+| CCSF 跨模态共轭谱融合 | Eq. (8)-(10) | `cascade.py`：`CCSF`（内含 `CrossSpectrumAttention`、`FDFFN`） |
+| FSCL 状态约束损失 | Eq. (11)-(16) | `spectragate/utils/loss.py`；`cascade.py` |
+| 双分支骨干 + 渐进级联部署 | Stage 1/2，P3/P4/P5 | `spectragate/cfg/models/mm/11/spectragate-cascade.yaml` |
+| 多模态数据路由 | Stage 1 | `spectragate/nn/mm/router.py`；`spectragate/data/dataset.py` |
 
 详细映射见 `docs/paper_code_mapping.md`。
 
@@ -127,12 +127,12 @@ python visMM.py --weights best.pt --rgb img_rgb.png --ir img_ir.png --method fea
 @article{spectragate,
   title={SpectraGate: Learnable Band Decomposition and State-Regularized Fusion for Visible-Infrared Object Detection},
   author={Xu, Feng and Halimu, Yeerjiang and Mo, Zirui and Zhao, Yunjie and Lu, Yi and Dong, Luan},
-  journal={IEEE Transactions on ...},
+  journal={Infrared Physics and Technology},
   year={2026}
 }
 ```
 
-（论文发表后补充正式引用信息。）
+（论文发表后补充卷期与页码。）
 
 ## 许可证
 

@@ -11,13 +11,13 @@ SpectraGate 论文的实验在 DroneVehicle、LLVIP 与 M3FD 三个公开数据�
   2. 按官方划分生成 train/val/test 三个子集
   3. 将 XML 标注转换为 YOLO txt 格式（每行：`class x_center y_center w h`）
   4. RGB 图像放 `images/`，红外图像放 `images_ir/`（与 RGB 同名），标注放 `labels/`
-  5. 修改 `data_drone_mm.yaml` 中的 `path` 指向数据集根目录
+  5. 修改 `data_drone.yaml` 中的 `path` 指向数据集根目录
 
 ## LLVIP
 
 - 官方地址：<https://bupt-ai-cz.github.io/LLVIP/>，代码与划分文件：<https://github.com/bupt-ai-cz/LLVIP>
 - 内容：RGB + 红外 夜间监控视角，15,488 对配准图像，分辨率 1280×1024，标注以 person 为主
-- 整理步骤同上，修改 `data_llvip_mm.yaml` 中的 `path`
+- 整理步骤同上，修改 `data_llvip.yaml` 中的 `path`
 
 ## M3FD
 

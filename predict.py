@@ -1,8 +1,8 @@
 # ============================================================
 # SpectraGate: 双模态推理入口
 # 用法:
-#   python predictMM.py --weights best.pt --rgb img_rgb.png --ir img_ir.png --save
-#   python predictMM.py --weights best.pt --rgb ./rgb/ --ir ./ir/ --save
+#   python predict.py --weights best.pt --rgb img_rgb.png --ir img_ir.png --save
+#   python predict.py --weights best.pt --rgb ./rgb/ --ir ./ir/ --save
 # 单模态消融: 不传 --ir 时红外模态用零填充（反之亦然）
 # ============================================================
 import argparse

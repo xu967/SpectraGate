@@ -1,11 +1,10 @@
-# SpectraGate YOLO11MM + MBSG-CM V5 改进级联融合架构
+# SpectraGate 主模型配置：双分支骨干 + 渐进式频带感知融合
 #
-# 目标:
-# 1. 保留原 V4 的双路骨干 + 级联融合思路
-# 2. 新增更稳定的频域门控/跨谱建模实现，不影响原版模块
-# 3. P5 使用轻量级两段式融合，减少低分辨率层的冗余频域建模
+# 融合管线:
+#   P3 / P4: LMSG -> CPSE -> CCSF
+#   P5     : LMSG -> CCSF（低分辨率层省略 CPSE）
 #
-# 推荐训练参数:
+# 默认训练参数（FSCL 辅助损失）:
 #   loss_fusion_v2=true
 #   fusion_spectral_weight=0.01
 #   fusion_gate_weight=0.005
@@ -49,17 +48,17 @@ backbone:
   - [-1, 2, C2PSA, [1024]]                  # 21 X_P5
 
   # P3/P4: full cascade
-  - [[4, 15], 1, LFEM_D_V5, []]             # 22
-  - [22, 1, NLFEM_D_V5, []]                 # 23
-  - [23, 1, FDFTM_V6, []]                   # 24 Fused_P3
+  - [[4, 15], 1, LMSG, []]             # 22
+  - [22, 1, CPSE, []]                 # 23
+  - [23, 1, CCSF, []]                   # 24 Fused_P3
 
-  - [[6, 17], 1, LFEM_D_V5, []]             # 25
-  - [25, 1, NLFEM_D_V5, []]                 # 26
-  - [26, 1, FDFTM_V6, []]                   # 27 Fused_P4
+  - [[6, 17], 1, LMSG, []]             # 25
+  - [25, 1, CPSE, []]                 # 26
+  - [26, 1, CCSF, []]                   # 27 Fused_P4
 
   # P5: lighter cascade
-  - [[10, 21], 1, LFEM_D_V5, []]            # 28
-  - [28, 1, FDFTM_V6, []]                   # 29 Fused_P5
+  - [[10, 21], 1, LMSG, []]            # 28
+  - [28, 1, CCSF, []]                   # 29 Fused_P5
 
 head:
   - [-1, 1, nn.Upsample, [None, 2, "nearest"]]  # 30

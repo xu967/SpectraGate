@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parent
 def main():
     parser = argparse.ArgumentParser(description="SpectraGate model profiling")
     parser.add_argument("--model", type=str,
-                        default=str(ROOT / "spectragate/cfg/models/mm/11/yolo11n-mm-mbsg-cm-cascade-V5.yaml"))
+                        default=str(ROOT / "spectragate/cfg/models/mm/11/spectragate-cascade.yaml"))
     parser.add_argument("--scale", type=str, default="m")
     parser.add_argument("--imgsz", type=int, default=640)
     args = parser.parse_args()

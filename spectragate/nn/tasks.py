@@ -3107,9 +3107,8 @@ def parse_model(d, ch, verbose=True, dataset_config=None):
             args = [c_main, c_aux, c_out, mode, k, 1, None, 1, main_idx, aux_idx, zero_init, use_bn, act]
             c2 = c_main
             c2 = c_left
-        # FreDFT cascade modules: support both dual-input [f1,f2] and single-input f (from prev cascade layer)
         # SpectraGate cascade modules: support both dual-input [f1,f2] and single-input f (from prev cascade layer)
-        elif m in frozenset({LFEM_D_V5, NLFEM_D_V5, FDFTM_V6}):
+        elif m in frozenset({LMSG, CPSE, CCSF}):
             if isinstance(f, (list, tuple)) and len(f) == 2:
                 c2 = ch[f[0]]  # dual input: channel from left branch
             elif isinstance(f, int):
@@ -3121,11 +3120,11 @@ def parse_model(d, ch, verbose=True, dataset_config=None):
             elif args[0] is None:
                 args[0] = c2
             # ---- Method A: 为 V5 融合模块注入 fixed_cutoff ----
-            if m in frozenset({LFEM_D_V5, NLFEM_D_V5, FDFTM_V6}):
+            if m in frozenset({LMSG, CPSE, CCSF}):
                 _fixed_cutoff = d.get('fixed_cutoff', None)
                 if _fixed_cutoff is not None:
                     args = list(args) + [float(_fixed_cutoff)]
-            # ---- 注入结束 ----
+            # ---- end of cutoff injection ----
         elif m in (DETECT_CLASS + SEGMENT_CLASS + POSE_CLASS + OBB_CLASS):
             # 为检测/分割/姿态/旋转头注入各层输入通道列表
             args.append([ch[x] for x in f])

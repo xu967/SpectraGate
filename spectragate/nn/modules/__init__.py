@@ -143,7 +143,7 @@ from .transformer import (
 )
 
 # Fusion modules (import concrete classes)
-from .fusion import LFEM_D_V5, NLFEM_D_V5, FDFTM_V6  # SpectraGate: LMSG, CPSE, CCSF
+from .fusion import LMSG, CPSE, CCSF  # SpectraGate fusion modules
 from spectragate.nn.mm.mcf import MCFGatedFusion  # multimodal gated fusion
 
 __all__ = (
@@ -276,7 +276,7 @@ __all__ = (
     "A2C2f",
     "get_activation",
     # SpectraGate fusion modules
-    "LFEM_D_V5",
-    "NLFEM_D_V5",
-    "FDFTM_V6",
+    "LMSG",
+    "CPSE",
+    "CCSF",
 )

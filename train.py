@@ -3,8 +3,8 @@
 # 论文: SpectraGate: Learnable Band Decomposition and
 #       State-Regularized Fusion for Visible-Infrared Object Detection
 # 用法示例:
-#   python trainMM.py --data data_drone_mm.yaml --epochs 200 --batch 8 --name spectragate-drone
-#   python trainMM.py --resume runs/mm_train/xxx/weights/last.pt
+#   python train.py --data data_drone.yaml --epochs 200 --batch 8 --name spectragate-drone
+#   python train.py --resume runs/train/xxx/weights/last.pt
 # ============================================================
 import argparse
 import os
@@ -16,14 +16,14 @@ os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
 from spectragate import YOLOMM
 
 ROOT = Path(__file__).resolve().parent
-DEFAULT_MODEL = ROOT / "spectragate/cfg/models/mm/11/yolo11n-mm-mbsg-cm-cascade-V5.yaml"
+DEFAULT_MODEL = ROOT / "spectragate/cfg/models/mm/11/spectragate-cascade.yaml"
 
 
 def main():
     parser = argparse.ArgumentParser(description="SpectraGate visible-infrared detection training")
     parser.add_argument("--model", type=str, default=str(DEFAULT_MODEL),
-                        help="model yaml (default: SpectraGate V5 cascade yaml)")
-    parser.add_argument("--data", type=str, default=str(ROOT / "data_drone_mm.yaml"),
+                        help="model yaml (default: SpectraGate cascade yaml)")
+    parser.add_argument("--data", type=str, default=str(ROOT / "data_drone.yaml"),
                         help="dataset yaml with rgb/ir modality config")
     parser.add_argument("--scale", type=str, default="m", choices=["n", "s", "m", "l", "x"],
                         help="model scale (paper uses m)")
@@ -56,7 +56,7 @@ def main():
         optimizer=args.optimizer,
         amp=args.amp,
         exist_ok=True,
-        project=str(ROOT / "runs/mm_train"),
+        project=str(ROOT / "runs/train"),
         name=args.name,
         patience=args.patience,
         resume=args.resume is not None,
@@ -65,7 +65,7 @@ def main():
         fusion_spectral_weight=0.03,
         fusion_gate_weight=0.005,
         fusion_cutoff_weight=0.001,
-        fusion_target_types=["LFEM_D_V5", "NLFEM_D_V5", "FDFTM_V6"],
+        fusion_target_types=["LMSG", "CPSE", "CCSF"],
     )
     if args.fixed_cutoff is not None:
         train_kwargs["fixed_cutoff"] = args.fixed_cutoff

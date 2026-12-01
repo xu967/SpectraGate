@@ -172,17 +172,17 @@ mm_x_non_geo_enable: false
 mm_x_non_geo_cfg: []
 
 # ====================
-# FUSION AUXILIARY LOSS (MBSG-CM V4/V5/V6)
+# FUSION AUXILIARY LOSS (FSCL)
 # ====================
-# MBSG-CM V4 spectral band balance regularization (for frequency-domain fusion models)
+# FSCL spectral band balance regularization
 loss_spectral: false      # (bool) enable spectral band balance loss
 spectral_reg_weight: 0.01 # (float) weight for spectral regularization term
-loss_fusion_v2: false     # (bool) enable V5/V6 fusion-aware auxiliary losses
+loss_fusion_v2: false     # (bool) enable FSCL fusion-aware auxiliary losses
 fusion_spectral_weight: 0.01   # (float) weight for fused feature band-balance loss
 fusion_gate_weight: 0.005      # (float) weight for per-module gate anti-collapse loss
 fusion_cutoff_weight: 0.001    # (float) weight for keeping learnable cutoffs away from extremes
 fixed_cutoff: null             # (float|null) null=可学习截止频率(默认); 0.3/0.5/0.7=固定截止频率消融实验
-fusion_target_types: [LFEM_D_V5, NLFEM_D_V5, FDFTM_V6]  # (list[str]) module types participating in fusion aux loss
+fusion_target_types: [LMSG, CPSE, CCSF]  # (list[str]) module types participating in fusion aux loss
 
 # ====================
 # YOLO26 LOSS ENHANCEMENT
